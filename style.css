@@ -2731,3 +2731,239 @@ footer {
     }
 }
 
+
+
+/* ==========================================================================
+   VERTICAL (PORTRAIT) & HORIZONTAL (LANDSCAPE / WIDESCREEN) OPTIMIZATIONS
+   ========================================================================== */
+
+/* 1. Vertical / Portrait Mobile & Narrow Tablet Screens */
+@media (max-width: 780px), (orientation: portrait) and (max-width: 860px) {
+    .telemetry-ribbon {
+        font-size: 0.64rem;
+        padding: 0.35rem 0;
+    }
+
+    .telemetry-ribbon-inner {
+        justify-content: center;
+        text-align: center;
+        gap: 0.45rem;
+    }
+
+    .telemetry-group {
+        justify-content: center;
+        gap: 0.65rem;
+    }
+
+    .hero {
+        min-height: auto;
+        padding: 2.25rem 0 0 0;
+    }
+
+    .hero-main-grid {
+        grid-template-columns: 1fr;
+        gap: 2.25rem;
+        padding-bottom: 2.25rem;
+    }
+
+    .hero-aperture-card {
+        max-width: 440px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .hero-hud-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+    }
+
+    .hud-metrics {
+        gap: 0.85rem;
+    }
+
+    .hud-controls {
+        width: 100%;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .hud-controls .hud-btn {
+        flex: 1;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .sim-tab-btn {
+        flex: 1 1 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .sim-viewport-panel {
+        padding: 1.15rem;
+    }
+
+    #halo-sightline-canvas {
+        max-height: 320px;
+        touch-action: none;
+    }
+
+    #cos-spectra-canvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 520 / 320;
+    }
+
+    .cosmo-workbench {
+        padding: 1.25rem;
+    }
+
+    /* Stack CV Technical Stack Table cleanly on vertical screens */
+    .tech-stack-table,
+    .tech-stack-table tbody,
+    .tech-stack-table tr,
+    .tech-stack-table th,
+    .tech-stack-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .tech-stack-table tr {
+        border-bottom: 1px solid var(--border-strong);
+    }
+
+    .tech-stack-table tr:last-child {
+        border-bottom: none;
+    }
+
+    .tech-stack-table th {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 0.65rem 1rem;
+    }
+
+    .tech-stack-table td {
+        padding: 0.8rem 1rem 1rem 1rem;
+        border-bottom: none;
+    }
+
+    .contact-row-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+    }
+
+    .contact-row-card a {
+        word-break: break-all;
+    }
+
+    .contact-row-card .hud-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* 2. Compact Vertical Phones (<= 540px) */
+@media (max-width: 540px) {
+    .container {
+        padding: 0 1.1rem;
+    }
+
+    .hero-name {
+        font-size: clamp(2.05rem, 8.5vw, 2.75rem);
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .eight-panel-grid,
+    .cosmo-input-grid,
+    .cosmo-results-grid,
+    .social-matrix,
+    .aperture-meta-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .research-pillar,
+    .pub-entry,
+    .editorial-panel {
+        padding: 1.3rem 1.15rem;
+    }
+
+    .pub-actions-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pub-action-link {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .gallery-img {
+        height: 175px;
+    }
+}
+
+/* 3. Horizontal Mobile / Short Landscape Viewports */
+@media (max-height: 580px) and (orientation: landscape) {
+    .telemetry-ribbon {
+        display: none;
+    }
+
+    .hero {
+        min-height: auto;
+        padding: 1.5rem 0 0 0;
+    }
+
+    .hero-main-grid {
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 1.75rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .aperture-frame {
+        width: 175px;
+        height: 175px;
+    }
+
+    .hero-portrait-img {
+        width: 152px;
+        height: 152px;
+    }
+
+    .nav-links.active {
+        max-height: calc(100vh - 58px);
+        overflow-y: auto;
+    }
+
+    .lightbox-content {
+        max-height: 82vh;
+        max-width: 82vw;
+    }
+}
+
+/* 4. Large Horizontal Desktop & Ultrawide Displays (>= 1440px) */
+@media (min-width: 1440px) and (orientation: landscape) {
+    :root {
+        --container-max: 1320px;
+    }
+
+    .hero-main-grid {
+        gap: 4.5rem;
+    }
+
+    .tng-video-layout,
+    .sightline-lab-grid {
+        gap: 2.25rem;
+    }
+}

@@ -319,6 +319,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const heroSection = document.getElementById('home');
         if (heroSection) {
+            const updateHeroSightlinePointer = (clientX, clientY) => {
+                const r = heroSection.getBoundingClientRect();
+                mouseNormX = Math.max(0.05, Math.min(0.95, (clientX - r.left) / r.width));
+                mouseNormY = Math.max(0.08, Math.min(0.92, (clientY - r.top) / r.height));
+
+                const dx = (mouseNormX - 0.36) * 2.4;
+                const dy = (mouseNormY - 0.50) * 2.4;
+                const rhoRvir = Math.min(2.5, Math.hypot(dx, dy)).toFixed(2);
+
+                if (hudCoord) {
+                    const raSec = (14.2 + mouseNormX * 8.4).toFixed(1);
+                    const decArc = (35.0 + mouseNormY * 12.0).toFixed(1);
+                    hudCoord.textContent = `01h07m${raSec}s -02°${decArc}'`;
+                }
+                if (hudImpact) {
+                    hudImpact.textContent = `${rhoRvir} R_vir`;
+                }
+                if (hudPhase) {
+                    if (rhoRvir < 0.65) {
+                        hudPhase.textContent = 'Multi-phase Halo (Ne VIII + O VI + Mg II)';
+                    } else if (Math.abs(dy) < 0.35 && rhoRvir < 1.25) {
+                        hudPhase.textContent = 'Cold-Mode Inflow Stream (pLLS • H I + Mg II)';
+                    } else {
+                        hudPhase.textContent = 'Diffuse IGM / Warm-Hot Envelope (Lyα + O VI)';
+                    }
+                }
+                if (!heroSimRunning) renderHeroFrame(0);
+            };
+            heroSection.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    updateHeroSightlinePointer(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
             heroSection.addEventListener('mousemove', (e) => {
                 const r = heroSection.getBoundingClientRect();
                 mouseNormX = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
@@ -1097,6 +1130,19 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('mouseup', () => {
             draggingSightline = false;
         });
+        haloCanvas.addEventListener('touchstart', (e) => {
+            draggingSightline = true;
+            handleHaloPointer(e);
+        }, { passive: true });
+        haloCanvas.addEventListener('touchmove', (e) => {
+            if (draggingSightline) {
+                if (e.cancelable) e.preventDefault();
+                handleHaloPointer(e);
+            }
+        }, { passive: false });
+        window.addEventListener('touchend', () => {
+            draggingSightline = false;
+        }, { passive: true });
     }
 
     let sightlineAnimId = null;
@@ -1368,8 +1414,24 @@ document.addEventListener('DOMContentLoaded', () => {
         let skewDeg = 0;
         const container = document.querySelector('.gallery-container');
         if (container) {
+            let touchLastX = null;
             container.addEventListener('mouseenter', () => isHovering = true);
             container.addEventListener('mouseleave', () => isHovering = false);
+            container.addEventListener('touchstart', (e) => {
+                isHovering = true;
+                if (e.touches && e.touches[0]) touchLastX = e.touches[0].clientX;
+            }, { passive: true });
+            container.addEventListener('touchmove', (e) => {
+                if (touchLastX !== null && e.touches && e.touches[0]) {
+                    const dx = touchLastX - e.touches[0].clientX;
+                    touchLastX = e.touches[0].clientX;
+                    vel += dx * 0.25;
+                }
+            }, { passive: true });
+            container.addEventListener('touchend', () => {
+                isHovering = false;
+                touchLastX = null;
+            }, { passive: true });
             container.addEventListener('wheel', (e) => {
                 if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
                     e.preventDefault();
@@ -1462,8 +1524,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.motion-mask-wrap, .section-header-row').forEach(el => revealObserver.observe(el));
 
         // 10b. Floating 3D Dimensionality (Perspective Tilt & Cursor Radial Spotlight)
+        const isFinePointerDevice = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
         const tiltSelector = '.hero-aperture-card, .research-pillar, .pub-entry, .sim-atlas-card, .editorial-panel, .film-card, .cosmo-metric-box, .contact-row-card, .social-cell';
-        const tiltCards = document.querySelectorAll(tiltSelector);
+        const tiltCards = isFinePointerDevice ? document.querySelectorAll(tiltSelector) : [];
 
         tiltCards.forEach(card => {
             card.classList.add('motion-tilt-card');
@@ -1497,7 +1560,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // 10c. Magnetic Pull Physics on Action Buttons & Controls
-        const magneticEls = document.querySelectorAll('.btn, .icon-btn, .hud-btn, .pub-action-link');
+        const magneticEls = isFinePointerDevice ? document.querySelectorAll('.btn, .icon-btn, .hud-btn, .pub-action-link') : [];
         magneticEls.forEach(btn => {
             btn.addEventListener('mousemove', (e) => {
                 const rect = btn.getBoundingClientRect();
