@@ -2145,3 +2145,589 @@ footer {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* ==========================================================================
+   ZAJNO-INSPIRED MOTION GRAPHICS & CHOREOGRAPHY ENGINE (8 PRINCIPLES)
+   1. Easing  2. Offset/Delay  3. Fade-In/Out  4. Transform/Morph
+   5. Masking 6. 3D Dimension  7. Parallax     8. Zoom & Reticle Physics
+   ========================================================================== */
+
+:root {
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-viscous: cubic-bezier(0.22, 1, 0.36, 1);
+    --scroll-progress: 0;
+    --reticle-scroll-deg: 0deg;
+}
+
+/* --------------------------------------------------------------------------
+   TOP SPECTRAL SCROLL-PROGRESS BEAM & MULTI-LAYER PARALLAX
+   -------------------------------------------------------------------------- */
+.scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2.5px;
+    z-index: 3500;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--accent-cold) 0%, var(--accent-warm) 55%, var(--accent-plasma) 100%);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--scroll-progress, 0));
+    box-shadow: 0 0 14px var(--accent-cold), 0 0 28px rgba(245, 158, 11, 0.35);
+    transition: transform 0.08s linear;
+}
+
+/* Refined Light-Theme Hero Canvas Blending */
+[data-theme="light"] #hero-cosmos-canvas {
+    opacity: 0.32;
+    filter: invert(0.92) hue-rotate(180deg) saturate(1.25);
+}
+
+/* Continuous & Scroll-Reactive VLT/MUSE Reticle Rings */
+@keyframes reticleSpinCw {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes reticleSpinCcw {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes telemetryPulse {
+    0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 8px var(--accent-emerald); }
+    50% { transform: scale(1.35); opacity: 0.72; box-shadow: 0 0 16px var(--accent-emerald); }
+}
+
+.telemetry-dot {
+    animation: telemetryPulse 2.8s var(--ease-in-out-cubic) infinite;
+}
+
+.aperture-reticle-svg .reticle-ring-outer {
+    transform-origin: 140px 140px;
+    animation: reticleSpinCw 42s linear infinite;
+}
+
+.aperture-reticle-svg .reticle-ring-inner {
+    transform-origin: 140px 140px;
+    animation: reticleSpinCcw 28s linear infinite;
+}
+
+.aperture-reticle-svg .reticle-ticks {
+    transform-origin: 140px 140px;
+    transform: rotate(var(--reticle-scroll-deg, 0deg));
+    transition: transform 0.35s var(--ease-out-expo);
+}
+
+.hero-aperture-card:hover .aperture-reticle-svg .reticle-ring-outer {
+    animation-duration: 14s;
+    stroke-opacity: 0.55;
+}
+
+.hero-aperture-card:hover .aperture-reticle-svg .reticle-ring-inner {
+    animation-duration: 9s;
+    stroke-opacity: 0.75;
+}
+
+.hero-portrait-img {
+    transition: transform 0.75s var(--ease-out-expo), border-color 0.45s var(--ease-out-expo), box-shadow 0.45s var(--ease-out-expo);
+}
+
+.hero-aperture-card:hover .hero-portrait-img {
+    transform: scale(1.045);
+    border-color: var(--accent-cold);
+    box-shadow: 0 0 32px -4px rgba(56, 189, 248, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   CUSTOM SPECTROSCOPIC RETICLE CURSOR (Desktop Fine Pointer)
+   -------------------------------------------------------------------------- */
+.spectro-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 4000;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-out-expo);
+}
+
+.spectro-cursor.visible {
+    opacity: 1;
+}
+
+.spectro-cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background-color: var(--accent-cold);
+    box-shadow: 0 0 10px var(--accent-cold);
+    will-change: transform;
+    transition: width 0.25s var(--ease-spring), height 0.25s var(--ease-spring), margin 0.25s var(--ease-spring), background-color 0.25s ease;
+}
+
+.spectro-cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    margin-left: -17px;
+    margin-top: -17px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-cold-border);
+    background-color: rgba(56, 189, 248, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transition: width 0.38s var(--ease-spring), height 0.38s var(--ease-spring), margin 0.38s var(--ease-spring), border-color 0.28s ease, background-color 0.28s ease, border-radius 0.38s var(--ease-out-expo);
+}
+
+.spectro-cursor-ring::before,
+.spectro-cursor-ring::after {
+    content: "";
+    position: absolute;
+    background-color: var(--accent-cold);
+    opacity: 0.45;
+    transition: opacity 0.25s ease, transform 0.3s var(--ease-out-expo);
+}
+
+.spectro-cursor-ring::before {
+    width: 1px;
+    height: 8px;
+    top: -5px;
+}
+
+.spectro-cursor-ring::after {
+    width: 8px;
+    height: 1px;
+    left: -5px;
+}
+
+.spectro-cursor-label {
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-cold);
+    opacity: 0;
+    transform: translateY(18px) scale(0.85);
+    transition: opacity 0.24s var(--ease-out-expo), transform 0.28s var(--ease-spring);
+    white-space: nowrap;
+    background-color: var(--bg-void);
+    padding: 0.1rem 0.38rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--accent-cold-border);
+    position: absolute;
+    top: 100%;
+    margin-top: 6px;
+}
+
+.spectro-cursor.is-interactive .spectro-cursor-dot {
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    margin-top: -2px;
+    background-color: var(--accent-warm);
+}
+
+.spectro-cursor.is-interactive .spectro-cursor-ring {
+    width: 54px;
+    height: 54px;
+    margin-left: -27px;
+    margin-top: -27px;
+    border-color: var(--accent-cold);
+    background-color: rgba(56, 189, 248, 0.08);
+}
+
+.spectro-cursor.is-interactive.has-label .spectro-cursor-label {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.spectro-cursor.is-pressed .spectro-cursor-ring {
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    margin-top: -13px;
+    border-color: var(--accent-warm);
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 980px) {
+    .spectro-cursor {
+        display: none !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   MASKED TYPOGRAPHY & OFFSET/DELAY SCROLL REVEAL CHOREOGRAPHY
+   -------------------------------------------------------------------------- */
+.motion-mask-wrap {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+
+.motion-mask-inner {
+    display: block;
+    will-change: transform, opacity;
+    transform: translate3d(0, 105%, 0) rotate(1.2deg);
+    opacity: 0;
+    transition: transform 0.92s var(--ease-out-expo), opacity 0.68s var(--ease-out-quart);
+    transition-delay: calc(var(--stagger-idx, 0) * 75ms);
+}
+
+.is-inview .motion-mask-inner,
+.motion-mask-wrap.is-inview .motion-mask-inner {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+}
+
+.motion-reveal {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.985);
+    will-change: transform, opacity;
+    transition:
+        opacity 0.78s var(--ease-out-quart),
+        transform 0.88s var(--ease-out-expo),
+        border-color 0.35s var(--ease-out-expo),
+        box-shadow 0.45s var(--ease-out-expo),
+        background-color 0.35s ease;
+    transition-delay: calc(var(--stagger-idx, 0) * 80ms);
+}
+
+.motion-reveal.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Overlapping Action & Follow-Through on Child Pills & Tags */
+.ion-pill,
+.spec-tag,
+.quant-chip,
+.panel-chip-btn {
+    transition:
+        transform 0.38s var(--ease-spring),
+        border-color 0.25s var(--ease-out-expo),
+        background-color 0.25s var(--ease-out-expo),
+        color 0.25s ease,
+        box-shadow 0.3s var(--ease-out-expo);
+}
+
+.ion-pill:hover,
+.spec-tag:hover,
+.quant-chip:hover {
+    transform: translateY(-3px) scale(1.03);
+    border-color: var(--accent-cold);
+    box-shadow: 0 6px 18px -6px rgba(56, 189, 248, 0.3);
+}
+
+.research-pillar:hover .spec-tag,
+.pub-entry:hover .quant-chip {
+    border-color: var(--border-strong);
+}
+
+.research-pillar:hover .spec-tag:nth-child(1),
+.pub-entry:hover .quant-chip:nth-child(1) { transition-delay: 0ms; transform: translateY(-2px); }
+.research-pillar:hover .spec-tag:nth-child(2),
+.pub-entry:hover .quant-chip:nth-child(2) { transition-delay: 35ms; transform: translateY(-2px); }
+.research-pillar:hover .spec-tag:nth-child(3),
+.pub-entry:hover .quant-chip:nth-child(3) { transition-delay: 70ms; transform: translateY(-2px); }
+.research-pillar:hover .spec-tag:nth-child(4),
+.pub-entry:hover .quant-chip:nth-child(4) { transition-delay: 105ms; transform: translateY(-2px); }
+.pub-entry:hover .quant-chip:nth-child(5) { transition-delay: 140ms; transform: translateY(-2px); }
+.pub-entry:hover .quant-chip:nth-child(6) { transition-delay: 175ms; transform: translateY(-2px); }
+
+/* --------------------------------------------------------------------------
+   FLOATING DIMENSIONALITY (3D PERSPECTIVE TILT & RADIAL CURSOR SPOTLIGHT)
+   -------------------------------------------------------------------------- */
+.motion-tilt-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transform:
+        perspective(1100px)
+        rotateX(var(--tilt-x, 0deg))
+        rotateY(var(--tilt-y, 0deg))
+        translate3d(0, var(--lift-y, 0px), 0);
+    transition:
+        transform 0.42s var(--ease-out-expo),
+        border-color 0.35s var(--ease-out-expo),
+        box-shadow 0.45s var(--ease-out-expo);
+}
+
+.motion-tilt-card.is-tilting {
+    transition:
+        transform 0.1s linear,
+        border-color 0.25s var(--ease-out-expo),
+        box-shadow 0.35s var(--ease-out-expo);
+}
+
+.motion-tilt-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(
+        520px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(56, 189, 248, 0.11),
+        rgba(245, 158, 11, 0.04) 45%,
+        transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out-expo);
+}
+
+.motion-tilt-card:hover::before {
+    opacity: 1;
+}
+
+.motion-tilt-card:hover {
+    border-color: var(--accent-cold-border);
+    box-shadow: var(--shadow-panel), 0 0 36px -10px rgba(56, 189, 248, 0.24);
+}
+
+.motion-tilt-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Magnetic Pull Physics on Buttons & Controls */
+.btn,
+.icon-btn,
+.hud-btn,
+.pub-action-link,
+.preset-btn {
+    position: relative;
+    overflow: hidden;
+    will-change: transform;
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+    transition:
+        transform 0.32s var(--ease-spring),
+        background-color 0.28s var(--ease-out-expo),
+        border-color 0.28s var(--ease-out-expo),
+        color 0.25s ease,
+        box-shadow 0.32s var(--ease-out-expo);
+}
+
+.btn::after,
+.pub-action-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.18) 50%, transparent 80%);
+    transform: translateX(-120%);
+    transition: transform 0.65s var(--ease-out-expo);
+    pointer-events: none;
+}
+
+.btn:hover::after,
+.pub-action-link:hover::after {
+    transform: translateX(120%);
+}
+
+/* --------------------------------------------------------------------------
+   TRANSFORM & MORPH CONTINUITY (Tabs, Viewports, Abstract Drawer, 8-Panel)
+   -------------------------------------------------------------------------- */
+@keyframes viewportMorphIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.99);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.sim-viewport-panel.active {
+    display: block;
+    animation: viewportMorphIn 0.58s var(--ease-out-expo) forwards;
+}
+
+.sim-theatre-tabs {
+    position: relative;
+}
+
+.sim-tab-btn {
+    position: relative;
+    z-index: 1;
+    transition: background-color 0.3s var(--ease-out-expo), color 0.3s ease, border-color 0.3s ease;
+}
+
+.sim-tab-btn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-cold), var(--accent-warm));
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.45s var(--ease-out-expo);
+}
+
+.sim-tab-btn.active::after {
+    transform: scaleX(1);
+}
+
+/* 8-Panel Diagnostic Readout Morph Animation */
+.panel-detail-readout {
+    transition: transform 0.36s var(--ease-out-expo), opacity 0.28s ease, border-color 0.35s ease;
+}
+
+.panel-detail-readout.is-morphing {
+    opacity: 0.25;
+    transform: translate3d(0, 6px, 0) scale(0.99);
+}
+
+/* Smooth Height & Opacity Morphing for ApJ Abstract Drawer */
+.pub-abstract-drawer {
+    display: grid !important;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: 0;
+    padding: 0 1.2rem;
+    border-width: 0 0 0 2px;
+    overflow: hidden;
+    transition:
+        grid-template-rows 0.52s var(--ease-out-expo),
+        opacity 0.42s var(--ease-out-quart),
+        margin-top 0.52s var(--ease-out-expo),
+        padding 0.52s var(--ease-out-expo),
+        border-width 0.3s ease;
+}
+
+.pub-abstract-drawer.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 1rem;
+    padding: 1rem 1.2rem;
+    border-width: 1px 1px 1px 2px;
+}
+
+.pub-abstract-drawer-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.pub-abstract-drawer-content {
+    transform: translateY(-10px);
+    transition: transform 0.52s var(--ease-out-expo);
+}
+
+.pub-abstract-drawer.open .pub-abstract-drawer-content {
+    transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   CV TIMELINE PROGRESSIVE ILLUMINATION & GALLERY VELOCITY PHYSICS
+   -------------------------------------------------------------------------- */
+.cv-item {
+    transition: border-color 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+}
+
+.cv-item::before {
+    transition: transform 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-out-expo), background-color 0.35s ease;
+}
+
+.cv-item:hover {
+    border-left-color: var(--accent-cold);
+    transform: translateX(4px);
+}
+
+.cv-item:hover::before {
+    transform: scale(1.55);
+    box-shadow: 0 0 14px var(--accent-cold);
+}
+
+/* Gallery Masking & Lightbox Zoom-Morph */
+.gallery-img {
+    will-change: transform;
+    transition:
+        transform 0.55s var(--ease-out-expo),
+        border-color 0.35s var(--ease-out-expo),
+        box-shadow 0.45s var(--ease-out-expo),
+        filter 0.45s ease;
+}
+
+.gallery-track:hover .gallery-img:not(:hover) {
+    filter: brightness(0.75) saturate(0.88);
+}
+
+.gallery-img:hover {
+    transform: scale(1.065) translateY(-4px);
+    border-color: var(--accent-cold);
+    box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.85), 0 0 22px -4px rgba(56, 189, 248, 0.35);
+    z-index: 4;
+}
+
+.lightbox-content {
+    transform: scale(0.92) translateY(14px);
+    transition: transform 0.48s var(--ease-out-expo), opacity 0.38s var(--ease-out-quart);
+}
+
+.lightbox.active .lightbox-content {
+    transform: scale(1) translateY(0);
+}
+
+/* Sliding Morphing Pill Indicator inside .nav-links */
+.nav-links li {
+    position: relative;
+    z-index: 1;
+}
+
+.nav-morph-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: var(--radius-xs);
+    background-color: var(--accent-cold-soft);
+    border: 1px solid var(--accent-cold-border);
+    box-shadow: 0 0 18px -6px rgba(56, 189, 248, 0.35);
+    opacity: 0;
+    will-change: transform, width, height;
+    transition:
+        transform 0.42s var(--ease-out-expo),
+        width 0.38s var(--ease-out-expo),
+        height 0.38s var(--ease-out-expo),
+        opacity 0.25s ease;
+}
+
+/* Accessibility: Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .motion-reveal,
+    .motion-mask-inner {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .spectro-cursor {
+        display: none !important;
+    }
+}
+

@@ -530,14 +530,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const panelChipBtns = document.querySelectorAll('.panel-chip-btn');
     const panelDetailTitle = document.getElementById('panel-detail-title');
     const panelDetailDesc = document.getElementById('panel-detail-desc');
+    const panelReadoutBox = document.querySelector('.panel-detail-readout');
 
     panelChipBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const key = btn.getAttribute('data-panel-key');
             panelChipBtns.forEach(b => b.classList.toggle('active', b === btn));
             if (panelDescriptions[key] && panelDetailTitle && panelDetailDesc) {
-                panelDetailTitle.textContent = panelDescriptions[key].title;
-                panelDetailDesc.textContent = panelDescriptions[key].desc;
+                if (panelReadoutBox) {
+                    panelReadoutBox.classList.add('is-morphing');
+                    setTimeout(() => {
+                        panelDetailTitle.textContent = panelDescriptions[key].title;
+                        panelDetailDesc.textContent = panelDescriptions[key].desc;
+                        panelReadoutBox.classList.remove('is-morphing');
+                    }, 140);
+                } else {
+                    panelDetailTitle.textContent = panelDescriptions[key].title;
+                    panelDetailDesc.textContent = panelDescriptions[key].desc;
+                }
             }
         });
     });
@@ -781,6 +791,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function updateSightlineFromCoords(nx, ny) {
+        if (sightlineAnimId) {
+            cancelAnimationFrame(sightlineAnimId);
+            sightlineAnimId = null;
+        }
         const rho = Math.min(1.65, Math.hypot(nx, ny));
         const angle = Math.atan2(ny, nx);
         // Major axis is roughly along angle -0.5 rad & +2.64 rad
@@ -1085,13 +1099,46 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    let sightlineAnimId = null;
+
+    function animateSightlineTo(targetState) {
+        if (sightlineAnimId) cancelAnimationFrame(sightlineAnimId);
+        const startState = Object.assign({}, sightlineState);
+        const startTime = performance.now();
+        const duration = 520;
+
+        sightlineState.preset = targetState.preset;
+        sightlineState.label = targetState.label;
+
+        function tick(now) {
+            const elapsed = now - startTime;
+            const t = Math.min(1, elapsed / duration);
+            const ease = 1 - Math.pow(1 - t, 4);
+
+            sightlineState.x = startState.x + (targetState.x - startState.x) * ease;
+            sightlineState.y = startState.y + (targetState.y - startState.y) * ease;
+            sightlineState.logZ = startState.logZ + (targetState.logZ - startState.logZ) * ease;
+            sightlineState.logNh = startState.logNh + (targetState.logNh - startState.logNh) * ease;
+            sightlineState.logT = startState.logT + (targetState.logT - startState.logT) * ease;
+            sightlineState.rhoRvir = startState.rhoRvir + (targetState.rhoRvir - startState.rhoRvir) * ease;
+            sightlineState.vShift = startState.vShift + (targetState.vShift - startState.vShift) * ease;
+
+            drawSightlineLab();
+            if (t < 1) {
+                sightlineAnimId = requestAnimationFrame(tick);
+            } else {
+                sightlineAnimId = null;
+            }
+        }
+        sightlineAnimId = requestAnimationFrame(tick);
+    }
+
     presetBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const key = btn.getAttribute('data-preset');
             if (presets[key]) {
                 presetBtns.forEach(b => b.classList.toggle('active', b === btn));
-                sightlineState = Object.assign({ preset: key }, presets[key]);
-                drawSightlineLab();
+                animateSightlineTo(Object.assign({ preset: key }, presets[key]));
             }
         });
     });
@@ -1106,6 +1153,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (abstractToggleBtn && abstractDrawer) {
         abstractToggleBtn.addEventListener('click', () => {
             const isOpen = abstractDrawer.classList.toggle('open');
+            abstractDrawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
             abstractToggleBtn.textContent = isOpen ? 'Hide Abstract' : 'Read Abstract';
         });
     }
@@ -1142,7 +1190,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return Number.isFinite(n) ? n : fallback;
     }
 
-    function computeCosmology() {
+    let cosmoDisplayState = null;
+    let cosmoAnimId = null;
+
+    function renderCosmoValues(vals) {
+        const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        };
+        setVal('res-tuniv', `${vals.tUniv.toFixed(2)} Gyr`);
+        setVal('res-tlb', `${vals.tLb.toFixed(2)} Gyr`);
+        setVal('res-dc', `${vals.Dc.toFixed(1)} Mpc`);
+        setVal('res-da', `${vals.Da.toFixed(1)} Mpc`);
+        setVal('res-dl', `${vals.Dl.toFixed(1)} Mpc`);
+        setVal('res-scale', `${vals.kpcPerArcsec.toFixed(2)} kpc/″ · ${vals.tCmb.toFixed(2)} K`);
+    }
+
+    function computeCosmology(animate = true) {
         if (!zInput || !h0Input || !omInput || !olInput) return;
         const z = Math.max(0, Math.min(25, parseSafeFloat(zInput.value, 0.87641)));
         const H0 = Math.max(20, Math.min(120, parseSafeFloat(h0Input.value, 67.74)));
@@ -1193,21 +1257,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const tCmb = 2.72548 * (1.0 + z);
         const kpcPerArcsec = (Da * 1000.0) / 206264.806;
 
-        const setVal = (id, val) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = val;
-        };
+        const targetVals = { tUniv, tLb, Dc, Da, Dl, kpcPerArcsec, tCmb };
 
-        setVal('res-tuniv', `${tUniv.toFixed(2)} Gyr`);
-        setVal('res-tlb', `${tLb.toFixed(2)} Gyr`);
-        setVal('res-dc', `${Dc.toFixed(1)} Mpc`);
-        setVal('res-da', `${Da.toFixed(1)} Mpc`);
-        setVal('res-dl', `${Dl.toFixed(1)} Mpc`);
-        setVal('res-scale', `${kpcPerArcsec.toFixed(2)} kpc/″ · ${tCmb.toFixed(2)} K`);
+        if (!cosmoDisplayState || !animate) {
+            cosmoDisplayState = Object.assign({}, targetVals);
+            renderCosmoValues(cosmoDisplayState);
+            return;
+        }
+
+        if (cosmoAnimId) cancelAnimationFrame(cosmoAnimId);
+        const startVals = Object.assign({}, cosmoDisplayState);
+        const startTime = performance.now();
+        const dur = 380;
+
+        function tickCosmo(now) {
+            const t = Math.min(1, (now - startTime) / dur);
+            const ease = 1 - Math.pow(1 - t, 3);
+            Object.keys(targetVals).forEach(k => {
+                cosmoDisplayState[k] = startVals[k] + (targetVals[k] - startVals[k]) * ease;
+            });
+            renderCosmoValues(cosmoDisplayState);
+            if (t < 1) {
+                cosmoAnimId = requestAnimationFrame(tickCosmo);
+            } else {
+                cosmoAnimId = null;
+            }
+        }
+        cosmoAnimId = requestAnimationFrame(tickCosmo);
     }
 
     [zInput, h0Input, omInput, olInput].forEach(inp => {
-        if (inp) inp.addEventListener('input', computeCosmology);
+        if (inp) inp.addEventListener('input', () => computeCosmology(true));
     });
 
     cosmoPresetBtns.forEach(btn => {
@@ -1215,12 +1295,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const zv = btn.getAttribute('data-z');
             if (zInput && zv) {
                 zInput.value = zv;
-                computeCosmology();
+                cosmoPresetBtns.forEach(b => b.classList.toggle('active', b === btn));
+                computeCosmology(true);
             }
         });
     });
 
-    computeCosmology();
+    computeCosmology(false);
 
     // -------------------------------------------------------------------------
     // 8. EMAIL COPY BUTTONS IN CONTACT SECTION
@@ -1233,7 +1314,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // -------------------------------------------------------------------------
-    // 9. TELESCOPE GALLERY INFINITE TRACK & LIGHTBOX
+    // 9. TELESCOPE GALLERY INFINITE TRACK & LIGHTBOX (with Velocity Skew Physics)
     // -------------------------------------------------------------------------
     const galleryTrack = document.getElementById('gallery-track');
     const lightbox = document.getElementById('lightbox');
@@ -1284,31 +1365,278 @@ document.addEventListener('DOMContentLoaded', () => {
         let posX = 0;
         let isHovering = false;
         let vel = 0;
+        let skewDeg = 0;
         const container = document.querySelector('.gallery-container');
         if (container) {
             container.addEventListener('mouseenter', () => isHovering = true);
             container.addEventListener('mouseleave', () => isHovering = false);
+            container.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+                    e.preventDefault();
+                    vel += e.deltaX * 0.18;
+                }
+            }, { passive: false });
         }
         const prevBtn = document.getElementById('gallery-prev');
         const nextBtn = document.getElementById('gallery-next');
-        if (prevBtn) prevBtn.addEventListener('click', () => vel -= 16);
-        if (nextBtn) nextBtn.addEventListener('click', () => vel += 16);
+        if (prevBtn) prevBtn.addEventListener('click', () => vel -= 18);
+        if (nextBtn) nextBtn.addEventListener('click', () => vel += 18);
 
         function stepGallery() {
             if (!window.isLightboxOpen) {
-                const base = isHovering ? 0 : 0.35;
+                const base = isHovering ? 0 : 0.42;
                 posX -= (base + vel);
-                vel *= 0.9;
+                vel *= 0.91;
                 if (Math.abs(vel) < 0.01) vel = 0;
+                const targetSkew = Math.max(-4.5, Math.min(4.5, -vel * 0.22));
+                skewDeg += (targetSkew - skewDeg) * 0.18;
+
                 const halfWidth = galleryTrack.scrollWidth / 2;
                 if (halfWidth > 0) {
                     if (posX <= -halfWidth) posX += halfWidth;
                     if (posX > 0) posX -= halfWidth;
                 }
-                galleryTrack.style.transform = `translate3d(${posX}px, 0, 0)`;
+                galleryTrack.style.transform = `translate3d(${posX}px, 0, 0) skewX(${skewDeg.toFixed(2)}deg)`;
             }
             requestAnimationFrame(stepGallery);
         }
         requestAnimationFrame(stepGallery);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. ZAJNO 8-PRINCIPLE MOTION GRAPHICS & CHOREOGRAPHY ENGINE
+    // -------------------------------------------------------------------------
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!prefersReducedMotion) {
+        // 10a. Masked Heading Lines & Staggered Scroll-Reveal Orchestration
+        const maskTargets = document.querySelectorAll('.hero-name, .section-heading-col h2');
+        maskTargets.forEach(heading => {
+            if (!heading.querySelector('.motion-mask-inner')) {
+                const wrap = document.createElement('span');
+                wrap.className = 'motion-mask-wrap';
+                const inner = document.createElement('span');
+                inner.className = 'motion-mask-inner';
+                while (heading.firstChild) {
+                    inner.appendChild(heading.firstChild);
+                }
+                wrap.appendChild(inner);
+                heading.appendChild(wrap);
+            }
+        });
+
+        const revealGroups = [
+            { parent: '.hero-left-col', children: '.hero-eyebrow, .hero-name, .hero-role, .hero-epigraph, .hero-lead, .hero-ion-strip, .hero-actions' },
+            { parent: '.hero-main-grid', children: '.hero-aperture-card' },
+            { parent: '#simulations', children: '.section-index-col, .section-heading-col p, .sim-theatre-shell' },
+            { parent: '#research', children: '.section-index-col, .section-heading-col p, .research-pillar' },
+            { parent: '#publications', children: '.section-index-col, .section-heading-col p, .pub-entry' },
+            { parent: '#software', children: '.section-index-col, .section-heading-col p, .cosmo-workbench, .cosmo-metric-box' },
+            { parent: '#cv', children: '.section-index-col, .section-heading-col p, .cv-item, .tech-stack-table' },
+            { parent: '#outreach', children: '.section-index-col, .section-heading-col p, .editorial-panel' },
+            { parent: '#personal', children: '.section-index-col, .section-heading-col p, .film-card, .editorial-panel' },
+            { parent: '#contact', children: '.section-index-col, .section-heading-col p, .contact-row-card, .social-cell' }
+        ];
+
+        const allRevealElements = [];
+        revealGroups.forEach(group => {
+            const containerEl = document.querySelector(group.parent);
+            if (!containerEl) return;
+            const items = containerEl.querySelectorAll(group.children);
+            items.forEach((el, idx) => {
+                el.classList.add('motion-reveal');
+                el.style.setProperty('--stagger-idx', Math.min(idx, 7));
+                allRevealElements.push(el);
+            });
+        });
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-inview');
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+
+        allRevealElements.forEach(el => revealObserver.observe(el));
+        document.querySelectorAll('.motion-mask-wrap, .section-header-row').forEach(el => revealObserver.observe(el));
+
+        // 10b. Floating 3D Dimensionality (Perspective Tilt & Cursor Radial Spotlight)
+        const tiltSelector = '.hero-aperture-card, .research-pillar, .pub-entry, .sim-atlas-card, .editorial-panel, .film-card, .cosmo-metric-box, .contact-row-card, .social-cell';
+        const tiltCards = document.querySelectorAll(tiltSelector);
+
+        tiltCards.forEach(card => {
+            card.classList.add('motion-tilt-card');
+            const isLargeCard = card.classList.contains('pub-entry') || card.classList.contains('research-pillar');
+            const maxDeg = isLargeCard ? 2.4 : 4.8;
+
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const nx = (x / rect.width) - 0.5;
+                const ny = (y / rect.height) - 0.5;
+
+                const tiltX = (-ny * maxDeg).toFixed(2);
+                const tiltY = (nx * maxDeg).toFixed(2);
+
+                card.classList.add('is-tilting');
+                card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
+                card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
+                card.style.setProperty('--tilt-x', `${tiltX}deg`);
+                card.style.setProperty('--tilt-y', `${tiltY}deg`);
+                card.style.setProperty('--lift-y', '-3px');
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('is-tilting');
+                card.style.setProperty('--tilt-x', '0deg');
+                card.style.setProperty('--tilt-y', '0deg');
+                card.style.setProperty('--lift-y', '0px');
+            });
+        });
+
+        // 10c. Magnetic Pull Physics on Action Buttons & Controls
+        const magneticEls = document.querySelectorAll('.btn, .icon-btn, .hud-btn, .pub-action-link');
+        magneticEls.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const dx = e.clientX - (rect.left + rect.width / 2);
+                const dy = e.clientY - (rect.top + rect.height / 2);
+                btn.style.setProperty('--mag-x', `${(dx * 0.22).toFixed(1)}px`);
+                btn.style.setProperty('--mag-y', `${(dy * 0.28).toFixed(1)}px`);
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.setProperty('--mag-x', '0px');
+                btn.style.setProperty('--mag-y', '0px');
+            });
+        });
+
+        // 10d. Scroll-Driven Spectral Progress Beam & Multi-Layer Parallax
+        const rootStyle = document.documentElement.style;
+        let scrollTicking = false;
+
+        function updateScrollMotion() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const progress = Math.max(0, Math.min(1, scrollTop / docHeight));
+
+            rootStyle.setProperty('--scroll-progress', progress.toFixed(4));
+            rootStyle.setProperty('--reticle-scroll-deg', `${(scrollTop * 0.14).toFixed(1)}deg`);
+            scrollTicking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!scrollTicking) {
+                requestAnimationFrame(updateScrollMotion);
+                scrollTicking = true;
+            }
+        }, { passive: true });
+        updateScrollMotion();
+
+        // 10e. Custom Dual-Layer Spectroscopic Reticle Cursor (Spring Physics)
+        const cursorRoot = document.getElementById('spectro-cursor');
+        const cursorDot = cursorRoot ? cursorRoot.querySelector('.spectro-cursor-dot') : null;
+        const cursorRing = cursorRoot ? cursorRoot.querySelector('.spectro-cursor-ring') : null;
+        const cursorLabel = document.getElementById('spectro-cursor-label');
+        const hasFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        if (cursorRoot && cursorDot && cursorRing && hasFinePointer) {
+            let targetX = -100, targetY = -100;
+            let ringX = -100, ringY = -100;
+            let ringVx = 0, ringVy = 0;
+            let cursorActive = false;
+
+            window.addEventListener('mousemove', (e) => {
+                targetX = e.clientX;
+                targetY = e.clientY;
+                if (!cursorActive) {
+                    ringX = targetX;
+                    ringY = targetY;
+                    cursorActive = true;
+                    cursorRoot.classList.add('visible');
+                }
+
+                const hovered = e.target.closest('a, button, input, canvas, video, .gallery-img, .research-pillar, .pub-entry');
+                if (hovered) {
+                    cursorRoot.classList.add('is-interactive');
+                    let labelText = '';
+                    if (hovered.id === 'halo-sightline-canvas') labelText = 'DRAG QSO';
+                    else if (hovered.id === 'cos-spectra-canvas') labelText = 'VOIGT F(v)';
+                    else if (hovered.classList.contains('gallery-img')) labelText = 'INSPECT';
+                    else if (hovered.classList.contains('copy-email-btn') || hovered.id === 'copy-apj-bibtex') labelText = 'COPY';
+                    else if (hovered.tagName === 'VIDEO') labelText = 'SIMULATION';
+                    else if (hovered.getAttribute('target') === '_blank') labelText = 'OPEN ↗';
+
+                    if (labelText && cursorLabel) {
+                        cursorLabel.textContent = labelText;
+                        cursorRoot.classList.add('has-label');
+                    } else {
+                        cursorRoot.classList.remove('has-label');
+                    }
+                } else {
+                    cursorRoot.classList.remove('is-interactive', 'has-label');
+                }
+            }, { passive: true });
+
+            window.addEventListener('mousedown', () => cursorRoot.classList.add('is-pressed'));
+            window.addEventListener('mouseup', () => cursorRoot.classList.remove('is-pressed'));
+            document.addEventListener('mouseleave', () => {
+                cursorRoot.classList.remove('visible');
+                cursorActive = false;
+            });
+
+            function stepCursorSpring() {
+                if (cursorActive) {
+                    const ax = (targetX - ringX) * 0.22;
+                    const ay = (targetY - ringY) * 0.22;
+                    ringVx = (ringVx + ax) * 0.62;
+                    ringVy = (ringVy + ay) * 0.62;
+                    ringX += ringVx;
+                    ringY += ringVy;
+
+                    cursorDot.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
+                    cursorRing.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+                }
+                requestAnimationFrame(stepCursorSpring);
+            }
+            requestAnimationFrame(stepCursorSpring);
+        }
+
+        // 10f. Sliding Morphing Pill Indicator on Primary Navigation (.nav-links)
+        if (navLinks && navAnchors.length > 0) {
+            const morphPill = document.createElement('span');
+            morphPill.className = 'nav-morph-pill';
+            morphPill.setAttribute('aria-hidden', 'true');
+            navLinks.style.position = 'relative';
+            navLinks.appendChild(morphPill);
+
+            function syncNavMorphPill(targetAnchor) {
+                const activeEl = targetAnchor || navLinks.querySelector('a.active') || navAnchors[0];
+                if (!activeEl || window.innerWidth <= 780) {
+                    morphPill.style.opacity = '0';
+                    return;
+                }
+                const navRect = navLinks.getBoundingClientRect();
+                const linkRect = activeEl.getBoundingClientRect();
+                const left = linkRect.left - navRect.left;
+                const top = linkRect.top - navRect.top;
+                morphPill.style.opacity = '1';
+                morphPill.style.width = `${linkRect.width.toFixed(1)}px`;
+                morphPill.style.height = `${linkRect.height.toFixed(1)}px`;
+                morphPill.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+            }
+
+            navAnchors.forEach(a => {
+                a.addEventListener('mouseenter', () => syncNavMorphPill(a));
+                a.addEventListener('click', () => setTimeout(() => syncNavMorphPill(a), 30));
+            });
+            navLinks.addEventListener('mouseleave', () => syncNavMorphPill(null));
+            window.addEventListener('resize', () => syncNavMorphPill(null));
+            window.addEventListener('scroll', () => {
+                if (!scrollTicking) syncNavMorphPill(null);
+            }, { passive: true });
+            setTimeout(() => syncNavMorphPill(null), 80);
+        }
     }
 });

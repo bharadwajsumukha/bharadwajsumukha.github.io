@@ -93,6 +93,17 @@
 </head>
 
 <body>
+    <!-- Top Spectral Scroll-Progress Beam -->
+    <div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+    <!-- Custom Spectroscopic Reticle Cursor (Desktop Fine-Pointer) -->
+    <div id="spectro-cursor" class="spectro-cursor" aria-hidden="true">
+        <div class="spectro-cursor-dot"></div>
+        <div class="spectro-cursor-ring">
+            <span class="spectro-cursor-label" id="spectro-cursor-label"></span>
+        </div>
+    </div>
+
     <!-- Top Observatory Telemetry Ribbon -->
     <div class="telemetry-ribbon">
         <div class="container telemetry-ribbon-inner">
@@ -218,15 +229,17 @@
 
                     <div class="aperture-frame">
                         <svg class="aperture-reticle-svg" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <circle cx="140" cy="140" r="132" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 5" />
-                            <circle cx="140" cy="140" r="114" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" />
-                            <line x1="140" y1="0" x2="140" y2="22" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2" />
-                            <line x1="140" y1="258" x2="140" y2="280" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2" />
-                            <line x1="0" y1="140" x2="22" y2="140" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2" />
-                            <line x1="258" y1="140" x2="280" y2="140" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2" />
-                            <rect x="24" y="24" width="232" height="232" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
+                            <circle class="reticle-ring-outer" cx="140" cy="140" r="132" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 6" />
+                            <circle class="reticle-ring-inner" cx="140" cy="140" r="114" stroke="currentColor" stroke-opacity="0.42" stroke-width="1" stroke-dasharray="18 8 4 8" />
+                            <g class="reticle-ticks">
+                                <line x1="140" y1="0" x2="140" y2="22" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" />
+                                <line x1="140" y1="258" x2="140" y2="280" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" />
+                                <line x1="0" y1="140" x2="22" y2="140" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" />
+                                <line x1="258" y1="140" x2="280" y2="140" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2" />
+                            </g>
+                            <rect class="reticle-frame-box" x="24" y="24" width="232" height="232" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
                         </svg>
-                        <img src="profile_photo.png" alt="Portrait of Sumukha R Bharadwaj" class="hero-portrait-img">
+                        <img src="profile_photo.png" alt="Portrait of Sumukha R Bharadwaj" class="hero-portrait-img" decoding="async" fetchpriority="high">
                     </div>
 
                     <div class="aperture-meta-grid">
@@ -750,8 +763,12 @@
                             <button type="button" class="pub-action-link" id="copy-apj-bibtex">Copy BibTeX</button>
                         </div>
 
-                        <div class="pub-abstract-drawer" id="apj-abstract-drawer">
-                            <strong>Abstract (<a href="https://arxiv.org/abs/2608.09418" target="_blank" rel="noopener noreferrer">arXiv:2608.09418</a>):</strong> We present an analysis of a partial Lyman limit system at z = 0.87641 detected in the <em>HST</em>/COS spectrum of the background quasar LBQS 0107&minus;0235. The absorber exhibits a simple kinematic structure, with the metal-lines and the H I Lyman-series absorption well described by a single component. Photoionization modeling yields a gas metallicity of one-tenth solar and a hydrogen number density of n<sub>H</sub> &approx; 8.5 &times; 10<sup>&minus;4</sup> cm<sup>&minus;3</sup> (log<sub>10</sub>(n<sub>H</sub>/cm<sup>&minus;3</sup>) &approx; &minus;3.1). At the absorber redshift, the <em>VLT</em>/MUSE data show two galaxies (G1 and G2) at normalized impact parameters of &rho;/R<sub>vir</sub> &approx; 0.9 and velocity separations of |&Delta;v| = 18 and 99 km s<sup>&minus;1</sup>, respectively, from the absorber. Both galaxies have rotating disks with stellar masses of M<sub>*</sub> &approx; 6 &times; 10<sup>9</sup> and &approx; 2.2 &times; 10<sup>10</sup> M<sub>&#9737;</sub>. Their 100-Myr-averaged star formation rates are &approx; 2.5 and &approx; 2.2 M<sub>&#9737;</sub> yr<sup>&minus;1</sup>. The absorber is positioned very close to the projected major axis of both galaxies. The absorber&rsquo;s orientation, kinematics, and sub-solar metallicity (log<sub>10</sub>(Z/Z<sub>&#9737;</sub>) = &minus;1.05) are consistent with the absorption tracing a sub-solar metallicity inflowing stream, though a galaxy&ndash;galaxy interaction origin cannot be excluded. We discuss these scenarios in the context of cosmological simulations of cold-mode accretion and CGM gas flows around galaxies with halos of mass M<sub>h</sub> &lesssim; 10<sup>12</sup> M<sub>&#9737;</sub>.
+                        <div class="pub-abstract-drawer" id="apj-abstract-drawer" aria-hidden="true">
+                            <div class="pub-abstract-drawer-inner">
+                                <div class="pub-abstract-drawer-content">
+                                    <strong>Abstract (<a href="https://arxiv.org/abs/2608.09418" target="_blank" rel="noopener noreferrer">arXiv:2608.09418</a>):</strong> We present an analysis of a partial Lyman limit system at z = 0.87641 detected in the <em>HST</em>/COS spectrum of the background quasar LBQS 0107&minus;0235. The absorber exhibits a simple kinematic structure, with the metal-lines and the H I Lyman-series absorption well described by a single component. Photoionization modeling yields a gas metallicity of one-tenth solar and a hydrogen number density of n<sub>H</sub> &approx; 8.5 &times; 10<sup>&minus;4</sup> cm<sup>&minus;3</sup> (log<sub>10</sub>(n<sub>H</sub>/cm<sup>&minus;3</sup>) &approx; &minus;3.1). At the absorber redshift, the <em>VLT</em>/MUSE data show two galaxies (G1 and G2) at normalized impact parameters of &rho;/R<sub>vir</sub> &approx; 0.9 and velocity separations of |&Delta;v| = 18 and 99 km s<sup>&minus;1</sup>, respectively, from the absorber. Both galaxies have rotating disks with stellar masses of M<sub>*</sub> &approx; 6 &times; 10<sup>9</sup> and &approx; 2.2 &times; 10<sup>10</sup> M<sub>&#9737;</sub>. Their 100-Myr-averaged star formation rates are &approx; 2.5 and &approx; 2.2 M<sub>&#9737;</sub> yr<sup>&minus;1</sup>. The absorber is positioned very close to the projected major axis of both galaxies. The absorber&rsquo;s orientation, kinematics, and sub-solar metallicity (log<sub>10</sub>(Z/Z<sub>&#9737;</sub>) = &minus;1.05) are consistent with the absorption tracing a sub-solar metallicity inflowing stream, though a galaxy&ndash;galaxy interaction origin cannot be excluded. We discuss these scenarios in the context of cosmological simulations of cold-mode accretion and CGM gas flows around galaxies with halos of mass M<sub>h</sub> &lesssim; 10<sup>12</sup> M<sub>&#9737;</sub>.
+                                </div>
+                            </div>
                         </div>
                     </article>
 
