@@ -794,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pks0405: {
             x: -0.32,
             y: 0.52,
-            label: 'PKS 0405-123 / HE 0226-4110 (Bharadwaj et al., ApJ Submitted): Warm-hot galaxy pair halo gas traced by Ne VIII λλ770,780 and O VI λλ1031,1037.',
+            label: 'PKS 0405-123 / HE 0226-4110 (Bharadwaj et al., ApJ, under review): Warm-hot galaxy pair halo gas traced by Ne VIII λλ770,780 and O VI λλ1031,1037.',
             logZ: -0.45,
             logNh: -4.3,
             logT: 5.75,
